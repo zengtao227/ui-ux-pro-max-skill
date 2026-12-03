@@ -33,6 +33,7 @@ Use this skill when the user requests any of the following:
 | Scenario | Trigger Examples | Start From |
 |----------|-----------------|------------|
 | **New project / page** | "做一个 landing page"、"Build a dashboard" | Step 1 → Step 2 (design system) |
+| **HTML document navigation** | "做一份 HTML 报告"、"Improve the roadmap sidebar" | [Sidebar navigation for HTML documents and web interfaces](#sidebar-navigation-for-html-documents-and-web-interfaces) |
 | **New component** | "Create a pricing card"、"Fix modal focus" | Step 3 (one focused domain search) |
 | **Choose style / color / font** | "What style fits a fintech app?"、"推荐配色" | Step 2 (design system) |
 | **Review existing UI** | "Review this page for UX issues"、"检查无障碍" | {{#QR}}Quick Reference checklist above{{/QR}}{{#NOQR}}Step 3 (`ux` domain) + Common Rules{{/NOQR}} |
@@ -42,7 +43,24 @@ Use this skill when the user requests any of the following:
 | **Add charts / data viz** | "Add an analytics dashboard chart" | Step 3 (domain: chart) |
 | **Stack best practices** | "React performance tips"、"SwiftUI navigation" | Step 4 (stack search) |
 
-Follow this workflow:
+## Sidebar navigation for HTML documents and web interfaces
+
+For browser-readable HTML reports, guides, roadmaps, and app interfaces, choose navigation based on the reader's task and the document's structure. A short linear document can use headings or inline links. For a long document that readers revisit or skim, consider a sticky table of contents, a current-section marker, and a compact way to open the contents on narrow screens. Reuse the navigation supplied by a presentation or print template when it fits the delivery format.
+
+Use these patterns individually or in combination when they help readers navigate or make space for their work.
+
+| Pattern | When it helps and how it should respond |
+|---------|-----------------------------------------|
+| Sliding active indicator | When readers switch sections or scroll through a long document, keep a single current item and move its highlight smoothly as the active item changes. In a document, sync it with the visible heading as well as clicks and deep links. |
+| Collapsible sidebar | When reading space is limited, let readers hide the rail. If a compact icon rail is useful, fade labels out and center the icons as the content area expands in sync. Keep the reopen control visible and preserve accessible labels. |
+| Accordion submenu | Use for real groups of child links. Rotate the chevron with the expanded state and let lower rows make room as the group opens. Keep the current section discoverable and preserve the document's heading order. |
+| Flyout submenu | Use when a compact icon rail needs direct access to child links. A click, tap, or keyboard activation opens it. Hover can supplement those paths. Support Escape and return focus to the trigger on keyboard dismissal. |
+| Resizable sidebar | Use when long labels or frequently adjusted split views justify a handle. Let both panes respond during the drag, preserve useful widths for navigation and content, and offer keyboard and click/tap controls. |
+| Drag-and-drop reordering | Use for reader-owned items such as pinned links or saved views. Preview the insertion point and let nearby items make room. Provide keyboard-accessible move buttons and keep authored chapter order intact. |
+
+Reuse project styles and semantic headings and links. Test the selected interactions on desktop and narrow screens, with keyboard and touch as applicable. Keep state changes legible with reduced motion. For standalone documents, preserve readable content and working anchors when enhancements are unavailable. [W3C disclosure navigation pattern](https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/examples/disclosure-navigation/) · [W3C alternatives to dragging](https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html)
+
+## Workflow
 
 ## Query Contract
 
@@ -245,7 +263,7 @@ python3 {{SCRIPT_PATH}} "virtualized list" --stack react-native
 
 ### Available Stacks
 
-`react`, `nextjs`, `vue`, `svelte`, `astro`, `swiftui`, `react-native`, `flutter`, `nuxtjs`, `nuxt-ui`, `html-tailwind`, `shadcn`, `jetpack-compose`, `threejs`, `angular`, `laravel`, `javafx`, `wpf`, `winui`, `avalonia`, `uno`, `uwp`
+`react`, `nextjs`, `vue`, `svelte`, `astro`, `swiftui`, `react-native`, `flutter`, `nuxtjs`, `nuxt-ui`, `html-tailwind`, `shadcn`, `jetpack-compose`, `threejs`, `angular`, `laravel`, `javafx`, `wpf`, `winui`, `avalonia`, `uno`, `uwp`, `pyside6-qss`
 
 **JavaFX enterprise examples:**
 
