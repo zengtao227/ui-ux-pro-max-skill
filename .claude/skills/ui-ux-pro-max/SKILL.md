@@ -13,6 +13,23 @@ Use this Skill when the task involves **UI structure, visual design decisions, i
 
 Skip it for pure backend logic, API/database design, non-visual performance work, infrastructure/DevOps, or non-visual scripts — unless the task changes how something **looks, feels, moves, or is interacted with**.
 
+## Sidebar navigation for HTML documents and web interfaces
+
+For browser-readable HTML reports, guides, roadmaps, and app interfaces, choose navigation based on the reader's task and the document's structure. A short linear document can use headings or inline links. For a long document that readers revisit or skim, consider a sticky table of contents, a current-section marker, and a compact way to open the contents on narrow screens. Reuse the navigation supplied by a presentation or print template when it fits the delivery format.
+
+Use these patterns individually or in combination when they help readers navigate or make space for their work.
+
+| Pattern | When it helps and how it should respond |
+|---------|-----------------------------------------|
+| Sliding active indicator | When readers switch sections or scroll through a long document, keep a single current item and move its highlight smoothly as the active item changes. In a document, sync it with the visible heading as well as clicks and deep links. |
+| Collapsible sidebar | When reading space is limited, let readers hide the rail. If a compact icon rail is useful, fade labels out and center the icons as the content area expands in sync. Keep the reopen control visible and preserve accessible labels. |
+| Accordion submenu | Use for real groups of child links. Rotate the chevron with the expanded state and let lower rows make room as the group opens. Keep the current section discoverable and preserve the document's heading order. |
+| Flyout submenu | Use when a compact icon rail needs direct access to child links. A click, tap, or keyboard activation opens it. Hover can supplement those paths. Support Escape and return focus to the trigger on keyboard dismissal. |
+| Resizable sidebar | Use when long labels or frequently adjusted split views justify a handle. Let both panes respond during the drag, preserve useful widths for navigation and content, and offer keyboard and click/tap controls. |
+| Drag-and-drop reordering | Use for reader-owned items such as pinned links or saved views. Preview the insertion point and let nearby items make room. Provide keyboard-accessible move buttons and keep authored chapter order intact. |
+
+Reuse project styles and semantic headings and links. Test the selected interactions on desktop and narrow screens, with keyboard and touch as applicable. Keep state changes legible with reduced motion. For standalone documents, preserve readable content and working anchors when enhancements are unavailable. [W3C disclosure navigation pattern](https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/examples/disclosure-navigation/) · [W3C alternatives to dragging](https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html)
+
 ## Rule Categories by Priority
 
 *Follow priority 1→10 to decide which category to focus on first; use `--domain <Domain>` to query full details. The full rule text for every category lives in `references/quick-reference.md` — read it on demand rather than loading it every time.*
