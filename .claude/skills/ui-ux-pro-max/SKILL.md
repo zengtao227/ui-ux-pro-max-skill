@@ -28,8 +28,6 @@ Use these patterns individually or in combination when they help readers navigat
 | Resizable sidebar | Use when long labels or frequently adjusted split views justify a handle. Let both panes respond during the drag, preserve useful widths for navigation and content, and offer keyboard and click/tap controls. |
 | Drag-and-drop reordering | Use for reader-owned items such as pinned links or saved views. Preview the insertion point and let nearby items make room. Provide keyboard-accessible move buttons and keep authored chapter order intact. |
 
-**Ready-made implementation:** `assets/sidebar.html` (next to this SKILL.md) is a tested, dependency-free component with all six patterns plus scroll spy, deep links, a phone menu, keyboard support and reduced motion. For a standalone HTML document with a sidebar, copy its marked `sidebar:style` and `sidebar:script` blocks and restyle through the `--side-*` variables instead of writing these interactions again. Default for long documents: indicator, scroll spy, collapse with flyout, resize; add the accordion where a section has real sub-sections, and reordering only for a list the reader owns.
-
 Reuse project styles and semantic headings and links. Test the selected interactions on desktop and narrow screens, with keyboard and touch as applicable. Keep state changes legible with reduced motion. For standalone documents, preserve readable content and working anchors when enhancements are unavailable. [W3C disclosure navigation pattern](https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/examples/disclosure-navigation/) · [W3C alternatives to dragging](https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html)
 
 ## Rule Categories by Priority
