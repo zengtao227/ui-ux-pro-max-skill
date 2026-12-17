@@ -45,7 +45,7 @@ main{padding:2rem clamp(1rem,4vw,4rem)}section{min-height:80vh}
 .side-text{flex:1;min-width:0;overflow-wrap:anywhere}
 
 /* 1 sliding indicator: one block, tethered to the current link */
-.side-list{position:relative;isolation:isolate;display:grid;gap:.15rem}
+.side-list{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr);gap:.15rem}
 .side-list::before{content:"";position:absolute;position-anchor:--side-here;inset:anchor(top) anchor(right) anchor(bottom) anchor(left);z-index:-1;border-radius:12px;background:var(--side-here);border:1px solid var(--side-here);box-sizing:border-box}
 .side-list a.is-here{anchor-name:--side-here;color:var(--side-here-ink);font-weight:650}
 .side-list a.is-here small{color:inherit;font-weight:400;opacity:.8}
@@ -71,6 +71,9 @@ main{padding:2rem clamp(1rem,4vw,4rem)}section{min-height:80vh}
 .side-mini .side-text{white-space:nowrap;overflow:hidden}
 .side-mini .side-head strong{flex:0;padding:0;width:0}
 .side-mini .side-list a{padding-right:.75rem}
+/* clip, or focus and scrollIntoView can scroll the icons out of the narrow rail */
+.side-mini .side-scroll>*{overflow-x:clip}
+.side-mini .side-list :focus-visible{outline-offset:-2px}
 
 /* 4 flyout */
 .side-fly{position:fixed;inset:auto;margin:0;border:1px solid #ffffff2e;border-radius:14px;padding:.5rem;background:var(--side-raise);color:#fff;min-width:11rem;max-width:18rem;box-shadow:0 16px 40px -12px #000a}
