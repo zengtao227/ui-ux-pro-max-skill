@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>侧边栏模板</title>
+<!--
+  Sidebar for long HTML documents. Copy the two blocks marked "sidebar:" plus the <nav>, then edit the links.
+  1 sliding active indicator   2 collapsible sidebar   3 accordion submenu
+  4 flyout when collapsed      5 resizable width       6 drag-and-drop reordering
+  Also: scroll spy, deep links, phone menu, keyboard support, reduced motion, works without JavaScript.
+
+  Rules
+  - <nav class="side"> and <main> are siblings inside <body class="with-side">; each link points to an id in <main>.
+  - A group is an <li> with a <div class="side-sub"><ul>…</ul></div> after its link; the script adds the arrow button.
+  - Only lists the reader owns get data-sort="storage-key" (priorities, pins). Never make chapters draggable.
+  - Every top-level link needs an <svg>; it is what remains when the sidebar is collapsed.
+  - Restyle through the --side-* variables. Set data-key on <nav> to a value unique to the document.
+-->
+<style>
+body{margin:0;font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.7;background:light-dark(#f1f5f5,#0c171d);color:light-dark(#12262e,#e6eff0)}
+html{color-scheme:light dark;scroll-padding-top:1.5rem}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+main{padding:2rem clamp(1rem,4vw,4rem)}section{min-height:80vh}
+</style>
+<!-- sidebar:style -->
+<style>
+:root{--side-w:17.5rem;--side-bg:linear-gradient(170deg,#0e2536,#12504f);--side-ink:#d3e4e6;--side-soft:#9fbcc0;--side-strong:#fff;--side-here:#8fe6d3;--side-here-ink:#0e2536;--side-raise:#15404a}
+.with-side{display:grid;grid-template-columns:var(--side-w) minmax(0,1fr)}
+.with-side.side-mini{--side-w:4.25rem!important}
+.side{position:sticky;top:0;height:100vh;height:100dvh;background:var(--side-bg);color:var(--side-ink);z-index:5}
+.side-scroll{height:100%;overflow:hidden auto;scrollbar-width:thin;scrollbar-color:#ffffff30 transparent;padding:1rem .75rem;display:flex;flex-direction:column;gap:1rem;box-sizing:border-box}
+.side ul{list-style:none;margin:0;padding:0}
+.side a{display:flex;align-items:center;gap:.75rem;padding:.55rem .75rem;border-radius:12px;color:inherit;text-decoration:none;line-height:1.4;min-height:1.65rem}
+.side a:hover{color:var(--side-strong)}
+.side svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.side small{display:block;font-size:.78rem;color:var(--side-soft)}
+.side button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;border-radius:8px}
+.side :focus-visible,.side-fly :focus-visible{outline:2px solid var(--side-here);outline-offset:2px}
+.side-head{display:flex;align-items:center;min-height:2.5rem}
+.side-head strong{flex:1;padding-left:.75rem;color:var(--side-strong);font-size:1.1rem;white-space:nowrap;overflow:hidden}
+.side-head button{width:2.75rem;height:2.5rem;display:grid;place-items:center}
+.side-head button:hover,.side-more:hover{background:#ffffff1f}
+.side-text{flex:1;min-width:0;overflow-wrap:anywhere}
+
+/* 1 sliding indicator: one block, tethered to the current link */
+.side-list{position:relative;isolation:isolate;display:grid;gap:.15rem}
+.side-list::before{content:"";position:absolute;position-anchor:--side-here;inset:anchor(top) anchor(right) anchor(bottom) anchor(left);z-index:-1;border-radius:12px;background:var(--side-here);border:1px solid var(--side-here);box-sizing:border-box}
+.side-list a.is-here{anchor-name:--side-here;color:var(--side-here-ink);font-weight:650}
+.side-list a.is-here small{color:inherit;font-weight:400;opacity:.8}
+@supports not (position-anchor:--a){.side-list::before{content:none}.side-list a.is-here{background:var(--side-here)}}
+
+/* 3 accordion */
+.side-group{position:relative}
+.side-group>a{padding-right:2.75rem}
+.side-more{position:absolute;right:.35rem;top:.35rem;width:2.1rem;height:2.1rem;display:grid;place-items:center}
+.side-more svg{width:16px;height:16px}
+.side-group>a.is-here+.side-more{color:var(--side-here-ink)}
+.side-sub{display:grid;grid-template-rows:1fr}
+.side-sub>ul{overflow:hidden;min-height:0;margin-left:1.35rem;border-left:1px solid #ffffff2e;padding-left:.55rem}
+.side-sub a{padding:.4rem .75rem;font-size:.92em}
+.side-js .side-group:not(.is-open) .side-sub{grid-template-rows:0fr}
+.side-js .side-group:not(.is-open) .side-sub>ul{visibility:hidden}
+.side-group.is-open .side-more svg{rotate:90deg}
+
+/* 2 collapse: labels fade, icons already sit on the rail's centre line */
+.side-mini .side :is(.side-text,.side-head strong,.side-more,.side-own){opacity:0;visibility:hidden}
+.side-mini .side-sub{grid-template-rows:0fr!important}
+.side-mini .side-sub>ul{visibility:hidden!important}
+.side-mini .side-text{white-space:nowrap;overflow:hidden}
+.side-mini .side-head strong{flex:0;padding:0;width:0}
+.side-mini .side-list a{padding-right:.75rem}
+
+/* 4 flyout */
+.side-fly{position:fixed;inset:auto;margin:0;border:1px solid #ffffff2e;border-radius:14px;padding:.5rem;background:var(--side-raise);color:#fff;min-width:11rem;max-width:18rem;box-shadow:0 16px 40px -12px #000a}
+.side-fly a{display:block;padding:.45rem .75rem;border-radius:9px;color:inherit;text-decoration:none;line-height:1.45}
+.side-fly a:first-child{font-weight:650}
+.side-fly small{display:block;font-weight:400;font-size:.78rem;color:var(--side-soft)}
+.side-fly a:hover{background:#ffffff1f}
+
+/* 5 resize */
+.side-size{position:absolute;inset:0 -6px 0 auto;width:12px;cursor:col-resize;touch-action:none}
+.side-size::after{content:"";position:absolute;inset:0 5px;background:var(--side-here);opacity:0}
+.side-size:is(:hover,:focus-visible)::after,.side-drag .side-size::after{opacity:1}
+.side-mini .side-size{display:none}
+.side-drag,.side-drag *{user-select:none;cursor:col-resize!important}
+
+/* 6 reorder */
+.side-own{border-top:1px solid #ffffff26;padding-top:.9rem}
+.side-own p{margin:0 0 .3rem .75rem;font-size:.8rem;color:var(--side-soft)}
+.side-own li{display:flex;align-items:center;border-radius:10px;position:relative}
+.side-own a{flex:1;padding-block:.4rem;font-size:.93em}
+.side-grip{width:2.2rem;height:2.2rem;display:grid;place-items:center;cursor:grab!important;touch-action:none;color:var(--side-soft)!important}
+.side-own li.is-held{background:var(--side-raise);z-index:2;box-shadow:0 10px 26px -8px #000b}
+.side-live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+@media (prefers-reduced-motion:no-preference){
+  .side-ready.with-side:not(.side-drag){transition:grid-template-columns .32s cubic-bezier(.3,.8,.3,1)}
+  .side-ready .side-list::before{transition:inset .36s cubic-bezier(.3,1.2,.5,1)}
+  .side-ready .side-sub{transition:grid-template-rows .28s ease}
+  .side-ready .side-sub>ul{transition:visibility .28s}
+  .side-ready .side-more svg{transition:rotate .28s}
+  .side-ready .side :is(.side-text,.side-head strong,.side-more,.side-own){transition:opacity .2s,visibility .2s}
+  .side-own.is-sorting li:not(.is-held){transition:translate .2s}
+}
+.side-open{display:none!important}
+@media (max-width:56rem){
+  html{scroll-padding-top:4.5rem!important}
+  .with-side{display:block}
+  .side{height:auto;max-height:100dvh}
+  .side-scroll{max-height:100dvh;height:auto;padding:.4rem .75rem}
+  .side-js .side:not(.is-down) :is(.side-list,.side-own,.side-foot){display:none}
+  .side-size,.side-fold{display:none!important}
+  .side-js .side-open{display:grid!important}
+}
+@media print{.with-side{display:block}.side{display:none}}
+</style>
+<!-- /sidebar:style -->
+</head>
+<body class="with-side">
+<nav class="side" aria-label="目录" data-key="sidebar-demo">
+  <div class="side-scroll">
+    <div class="side-head"><strong>文档标题</strong></div>
+    <ul class="side-list">
+      <li><a href="#a"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4z"/></svg><span class="side-text">概览</span></a></li>
+      <li><a href="#b"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M12 20V4M20 20v-7"/></svg><span class="side-text">分析<small>有二级目录</small></span></a>
+        <div class="side-sub"><ul><li><a href="#b1">数据来源</a></li><li><a href="#b2">主要结果</a></li></ul></div></li>
+      <li><a href="#c"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18"/></svg><span class="side-text">附录</span></a></li>
+    </ul>
+    <div class="side-own"><p>我的顺序，可拖动</p>
+      <ul data-sort="order"><li data-id="x"><a href="#a">第一项</a></li><li data-id="y"><a href="#b">第二项</a></li><li data-id="z"><a href="#c">第三项</a></li></ul></div>
+  </div>
+</nav>
+<main>
+  <section id="a"><h1>概览</h1></section>
+  <section id="b"><h2>分析</h2><section id="b1"><h3>数据来源</h3></section><section id="b2"><h3>主要结果</h3></section></section>
+  <section id="c"><h2>附录</h2></section>
+</main>
+<!-- sidebar:script -->
+<script>
+(()=>{
+const body=document.body,nav=document.querySelector('.side'),list=nav.querySelector('.side-list'),head=nav.querySelector('.side-head');
+const key='side:'+(nav.dataset.key||location.pathname)+':',root=document.documentElement;
+const load=k=>{try{return JSON.parse(localStorage.getItem(key+k))}catch{return null}},save=(k,v)=>{try{localStorage.setItem(key+k,JSON.stringify(v))}catch{}};
+const make=(tag,cls,label,icon)=>{const e=document.createElement(tag);e.className=cls;if(label)e.setAttribute('aria-label',label);if(tag=='button')e.type='button';if(icon)e.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icon}"/></svg>`;return e};
+const phone=matchMedia('(max-width:56rem)'),mini=()=>body.classList.contains('side-mini')&&!phone.matches;
+body.classList.add('side-js');
+
+// 3 accordion
+const groups=[...list.children].filter(li=>li.querySelector('.side-sub'));
+groups.forEach((li,i)=>{const sub=li.querySelector('.side-sub'),b=make('button','side-more','展开或收起“'+li.querySelector('.side-text').firstChild.textContent.trim()+'”','M9 6l6 6-6 6');
+  sub.id||='side-sub-'+i;b.setAttribute('aria-controls',sub.id);li.classList.add('side-group');li.querySelector('a').after(b);
+  b.onclick=()=>{open(li,!li.classList.contains('is-open'));auto=null;mark()}});
+let auto=null;
+function open(li,on){li.classList.toggle('is-open',on);li.querySelector('.side-more').setAttribute('aria-expanded',on)}
+groups.forEach(li=>open(li,false));
+
+// 1 indicator + scroll spy: the last section whose top has passed the upper third of the window
+const links=[...list.querySelectorAll('a[href^="#"]')],spots=links.map(a=>[a,document.getElementById(decodeURIComponent(a.hash.slice(1)))]).filter(x=>x[1]);
+let now=null;
+function mark(){const a=now;if(!a)return;const li=a.closest('.side-group'),hidden=li&&a.closest('.side-sub')&&(mini()||!li.classList.contains('is-open'));
+  const here=hidden?li.querySelector('a'):a;links.forEach(l=>{l.classList.toggle('is-here',l===here);l===a?l.setAttribute('aria-current','true'):l.removeAttribute('aria-current')})}
+function spy(){const line=innerHeight/3,end=scrollY+innerHeight>=root.scrollHeight-4;let hit=spots[0]?.[0];
+  for(const [a,s] of spots)if(s.getBoundingClientRect().top<=line||(end&&s===spots.at(-1)[1]))hit=a;
+  if(hit===now)return;now=hit;const li=hit?.closest('.side-group');
+  if(auto&&auto!==li){open(auto,false);auto=null}
+  if(li&&!li.classList.contains('is-open')){open(li,true);auto=li}
+  mark();const r=nav.querySelector('.is-here').getBoundingClientRect(),box=nav.querySelector('.side-scroll');
+  if(!phone.matches&&(r.top<0||r.bottom>innerHeight))box.scrollTop+=r.top-innerHeight/2}
+let queued=false;addEventListener('scroll',()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;spy()})},{passive:true});
+
+// 2 collapse, and the phone menu
+const fold=make('button','side-fold','','M9 4v16M4 4h16v16H4z'),menu=make('button','side-open','打开目录','M4 7h16M4 12h16M4 17h16');head.append(fold,menu);
+function setMini(on,keep=true){body.classList.toggle('side-mini',on);fold.setAttribute('aria-expanded',!on);fold.setAttribute('aria-label',on?'展开目录':'收起目录');
+  [...list.children].forEach(li=>{const a=li.querySelector('a');on?a.setAttribute('aria-label',a.querySelector('.side-text').firstChild.textContent.trim()):a.removeAttribute('aria-label')});hide();mark();if(keep)save('mini',on)}
+fold.onclick=()=>setMini(!body.classList.contains('side-mini'));
+function drop(on){nav.classList.toggle('is-down',on);menu.setAttribute('aria-expanded',on)}
+menu.onclick=()=>drop(!nav.classList.contains('is-down'));drop(false);
+nav.addEventListener('click',e=>{if(phone.matches&&e.target.closest('a'))drop(false)});
+
+// 4 flyout: hover, tap or keyboard while collapsed
+const fly=make('div','side-fly');fly.popover='manual';body.append(fly);let from=null,timer;
+function hide(back){clearTimeout(timer);if(fly.matches(':popover-open'))fly.hidePopover();if(back)from?.focus();from=null}
+function show(li){clearTimeout(timer);const a=li.querySelector('a');if(from===a)return;from=a;const t=a.cloneNode(true);t.querySelector('svg')?.remove();
+  t.className='';fly.replaceChildren(t,...[...li.querySelectorAll('.side-sub a')].map(x=>{const c=x.cloneNode(true);c.className='';return c}));
+  fly.querySelectorAll('[aria-current]').forEach(x=>x.removeAttribute('aria-current'));if(!fly.matches(':popover-open'))fly.showPopover();
+  const r=a.getBoundingClientRect();fly.style.left=r.right+14+'px';fly.style.top=Math.max(8,Math.min(r.top-4,innerHeight-fly.offsetHeight-8))+'px'}
+const later=()=>{clearTimeout(timer);timer=setTimeout(hide,220)};
+[...list.children].forEach(li=>{li.addEventListener('pointerenter',e=>{if(mini()&&e.pointerType=='mouse')show(li)});li.addEventListener('pointerleave',e=>{if(e.pointerType=='mouse')later()});
+  li.querySelector('a').addEventListener('click',e=>{if(!mini()||!li.classList.contains('side-group'))return;e.preventDefault();show(li);if(!e.detail)fly.querySelector('a').focus()})});
+fly.onpointerenter=()=>clearTimeout(timer);fly.onpointerleave=e=>{if(e.pointerType=='mouse')later()};fly.onclick=e=>{if(e.target.closest('a'))hide()};
+fly.addEventListener('focusout',e=>{if(e.relatedTarget&&!fly.contains(e.relatedTarget))hide()});
+addEventListener('keydown',e=>{if(e.key!='Escape')return;if(from)hide(true);else if(nav.classList.contains('is-down')){drop(false);menu.focus()}});
+document.addEventListener('pointerdown',e=>{if(from&&!fly.contains(e.target)&&!nav.contains(e.target))hide()});
+
+// 5 resize: drag, arrow keys, double-click to reset; dragging far left collapses
+const MIN=208,MAX=420,BASE=280,bar=make('div','side-size','调整目录宽度');bar.tabIndex=0;bar.setAttribute('role','separator');bar.setAttribute('aria-orientation','vertical');nav.append(bar);
+bar.setAttribute('aria-valuemin',MIN);bar.setAttribute('aria-valuemax',MAX);let width=BASE;
+function size(w,keep=true){width=Math.round(Math.max(MIN,Math.min(MAX,w)));body.style.setProperty('--side-w',width+'px');bar.setAttribute('aria-valuenow',width);if(keep)save('width',width)}
+bar.onpointerdown=e=>{e.preventDefault();bar.setPointerCapture(e.pointerId);body.classList.add('side-drag');const start=width;
+  bar.onpointermove=m=>{const x=m.clientX-nav.getBoundingClientRect().left;size(x,false);if(x<130){stop();size(start);setMini(true)}};
+  const stop=()=>{bar.onpointermove=bar.onpointerup=bar.onpointercancel=null;body.classList.remove('side-drag');save('width',width)};bar.onpointerup=bar.onpointercancel=stop};
+bar.ondblclick=()=>size(BASE);
+bar.onkeydown=e=>{const w={ArrowLeft:width-16,ArrowRight:width+16,Home:MIN,End:MAX}[e.key];if(w){e.preventDefault();size(w)}};
+
+// 6 reorder: pointer drag with neighbours making room; arrow keys on the handle do the same
+const live=make('div','side-live');live.setAttribute('role','status');nav.append(live);
+nav.querySelectorAll('ul[data-sort]').forEach(ul=>{const box=ul.closest('.side-own'),items=()=>[...ul.children],store=()=>save(ul.dataset.sort,items().map(li=>li.dataset.id));
+  (load(ul.dataset.sort)||[]).forEach(id=>{const li=items().find(x=>x.dataset.id===id);if(li)ul.append(li)});
+  items().forEach(li=>{const grip=make('button','side-grip','移动“'+li.textContent.trim()+'”，可用上下方向键','M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01');li.append(grip);
+    grip.onkeydown=e=>{const d={ArrowUp:-1,ArrowDown:1}[e.key];if(!d)return;e.preventDefault();const all=items(),to=all.indexOf(li)+d;if(!all[to])return;
+      d<0?all[to].before(li):all[to].after(li);grip.focus();store();live.textContent=li.querySelector('a').textContent.trim()+'，第 '+(to+1)+' 位'};
+    grip.onpointerdown=e=>{e.preventDefault();grip.setPointerCapture(e.pointerId);const all=items(),at=all.indexOf(li),tops=all.map(x=>x.offsetTop),step=li.offsetHeight,y0=e.clientY;let to=at;
+      box.classList.add('is-sorting');li.classList.add('is-held');
+      grip.onpointermove=m=>{const dy=Math.max(tops[0]-tops[at],Math.min(tops.at(-1)-tops[at],m.clientY-y0));li.style.translate='0 '+dy+'px';to=Math.max(0,Math.min(all.length-1,at+Math.round(dy/step)));
+        all.forEach((x,i)=>{if(x!==li)x.style.translate='0 '+(i>at&&i<=to?-step:i<at&&i>=to?step:0)+'px'})};
+      const end=ok=>{grip.onpointermove=grip.onpointerup=grip.onpointercancel=null;const y=li.getBoundingClientRect().top;box.classList.remove('is-sorting');all.forEach(x=>x.style.translate='');
+        if(ok&&to!==at){to<at?all[to].before(li):all[to].after(li);store();live.textContent=li.querySelector('a').textContent.trim()+'，第 '+(to+1)+' 位'}
+        li.classList.remove('is-held');const gap=y-li.getBoundingClientRect().top;if(gap&&matchMedia('(prefers-reduced-motion:no-preference)').matches)li.animate([{translate:'0 '+gap+'px'},{translate:'0 0'}],{duration:180,easing:'ease-out'})};
+      grip.onpointerup=()=>end(true);grip.onpointercancel=()=>end(false)}})});
+
+size(load('width')||BASE,false);setMini(!!load('mini'),false);spy();
+requestAnimationFrame(()=>requestAnimationFrame(()=>body.classList.add('side-ready')));
+})();
+</script>
+<!-- /sidebar:script -->
+</body>
+</html>
